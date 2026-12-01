@@ -1,210 +1,578 @@
-    <div class="field">
-      <label for="light">Condition lumineuse</label>
-      <select id="light">
-        <option value="0">Plein soleil</option>
-        <option value="-2">Très lumineux</option>
-        <option value="-4">Nuageux</option>
-        <option value="-6">Ombragé</option>
-        <option value="-9">Intérieur</option>
-        <option value="-12">Nuit éclairée</option>
-        <option value="-14">Très faible lumière</option>
-      </select>
+<!doctype html>
+<html lang="fr">
+<link rel="manifest" href="./manifest.json">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+<link rel="manifest" href="./manifest.json">
+  <title>Assistant Nikon photo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#111827;
+      --panel:#1f2937;
+      --field:#374151;
+      --line:#4b5563;
+      --text:#f9fafb;
+      --muted:#b8c1d1;
+      --accent:#fbbf24;
+      --ok:#34d399;
+      --warning:#fb923c;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+    main{width:min(1100px,calc(100% - 24px));margin:auto;padding:20px 0 40px}
+    h1{margin:4px 0 8px;font-size:clamp(28px,7vw,48px)}
+    h2{margin:0 0 14px}
+    .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px}
+    .tabs button{min-height:44px}
+    button,select,input{font:inherit}
+    button,select,input[type=number]{border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--text)}
+    button{padding:9px 10px;cursor:pointer;font-weight:700}
+    button.active,button.primary{border-color:var(--accent);background:var(--accent);color:#201806}
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+    .panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}
+    .field{margin:0 0 14px}
+    label{display:block;margin-bottom:5px;font-weight:800}
+    select,input[type=number]{width:100%;height:44px;padding:0 10px}
+    input[type=range]{width:100%;accent-color:var(--accent)}
+    .small,.muted{color:var(--muted);font-size:.86rem}
+    .small{margin:5px 0 0}
+    .result{position:sticky;top:10px}
+    .reading{text-align:center;font-size:42px;font-weight:900;font-variant-numeric:tabular-nums}
+    .status{text-align:center;font-weight:900}
+    .ok{color:var(--ok)}.warning{color:var(--warning)}
+    .box{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#273244}
+    .box strong{color:var(--accent)}
+    .meter{position:relative;height:10px;margin:18px 0 5px;border-radius:20px;background:linear-gradient(90deg,#fb7185,#d1d5db 50%,#fb7185)}
+    .marker{position:absolute;top:-4px;left:50%;width:18px;height:18px;border:3px solid white;border-radius:50%;background:#111827;transform:translateX(-50%)}
+    .actions{display:flex;flex-wrap:wrap;gap:7px}
+    [hidden]{display:none!important}
+    @media(max-width:800px){
+      .grid{grid-template-columns:1fr}
+      .tabs{position:sticky;z-index:5;top:0;background:var(--bg);padding:7px 0}
+      .tabs button{font-size:.78rem;padding:7px 3px}
+      .result{position:static}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Assistant Nikon</h1>
+  <p class="muted">Estimation d’exposition pour D300, D850 et SB‑900. Appareil conseillé : lancez de vraies photos-tests.</p>
+
+  <nav class="tabs" aria-label="Pages">
+    <button class="active" data-page="scene" type="button">Scène</button>
+    <button data-page="gear" type="button">Matériel</button>
+    <button data-page="af" type="button">AF / mesure</button>
+    <button data-page="flash" type="button">Flash</button>
+    <button data-page="result" type="button">Résultat</button>
+  </nav>
+
+  <div class="grid">
+    <div>
+      <section class="panel page" id="page-scene">
+        <h2>Scène</h2>
+        <div class="field">
+          <label for="scene">Sujet</label>
+          <select id="scene">
+            <optgroup label="Paysage">
+              <option value="15" data-f="8" data-speed="30">Paysage plein soleil</option>
+              <option value="13" data-f="8" data-speed="30">Paysage nuageux</option>
+              <option value="12" data-f="8" data-speed="30">Paysage à l’ombre</option>
+            </optgroup>
+            <optgroup label="Personnes">
+              <option value="14" data-f="2.8" data-speed="125">Portrait extérieur</option>
+              <option value="10" data-f="2.8" data-speed="125">Portrait intérieur</option>
+              <option value="9" data-f="5.6" data-speed="125">Groupe</option>
+            </optgroup>
+            <optgroup label="Animaux / sport">
+              <option value="14" data-f="5.6" data-speed="500">Zoo en mouvement</option>
+              <option value="12" data-f="5.6" data-speed="125">Zoo immobile</option>
+              <option value="13" data-f="5.6" data-speed="1000">Sport extérieur</option>
+              <option value="9" data-f="2.8" data-speed="1000">Sport intérieur</option>
+            </optgroup>
+            <optgroup label="Autres">
+              <option value="12" data-f="5.6" data-speed="125" data-kind="macro">Macro immobile</option>
+              <option value="10" data-f="3.5" data-speed="500" data-kind="macro">Macro vivant</option>
+              <option value="10" data-f="4" data-speed="125">Intérieur lumineux</option>
+              <option value="8" data-f="2.8" data-speed="125">Intérieur sombre</option>
+              <option value="5" data-f="2" data-speed="125">Nuit en ville</option>
+              <option value="2" data-f="1.4" data-speed="30">Nuit très sombre</option>
+              <option value="12" data-f="8" data-speed="30" data-kind="fireworks">Feux d’artifice</option>
+              <option value="4" data-f="2" data-speed="30" data-kind="stars">Ciel étoilé</option>
+              <option value="13" data-f="8" data-speed="125" data-kind="moon">Lune</option>
+              <option value="12" data-f="5.6" data-speed="125" data-kind="aquarium">Aquarium</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="light">Condition lumineuse</label>
+          <select id="light">
+            <option value="0">Plein soleil</option>
+            <option value="-2">Très lumineux</option>
+            <option value="-4">Nuageux</option>
+            <option value="-6">Ombragé</option>
+            <option value="-9">Intérieur</option>
+            <option value="-12">Nuit éclairée</option>
+            <option value="-14">Très faible lumière</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="distance">Distance du sujet (m)</label>
+          <input id="distance" type="number" min="0.1" max="10000" step="0.1" value="3">
+        </div>
+
+        <div class="field">
+          <label for="compensation">Correction d’exposition</label>
+          <input id="compensation" type="range" min="-18" max="18" step="1" value="0">
+          <div class="small" id="compensationText">0,0 IL</div>
+        </div>
+
+        <p class="box"><strong>Conseil :</strong> <span id="advice"></span></p>
+      </section>
+
+      <section class="panel page" id="page-gear" hidden>
+        <h2>Boîtier et objectif</h2>
+        <div class="field">
+          <label for="camera">Boîtier</label>
+          <select id="camera">
+            <option value="d300">Nikon D300 — DX</option>
+            <option value="d850">Nikon D850 — FX</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lens">Objectif</label>
+          <select id="lens"></select>
+        </div>
+
+        <div class="field">
+          <label for="focal">Focale utilisée (mm)</label>
+          <input id="focal" type="number" min="18" max="500" value="35">
+          <p class="small" id="cropText"></p>
+        </div>
+
+        <div class="field">
+          <label for="teleconverter">Téléconvertisseur</label>
+          <select id="teleconverter">
+            <option value="1">Sans téléconvertisseur</option>
+            <option value="1.4">Téléconvertisseur ×1,4</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="stabilization">Stabilisation / VR</label>
+          <select id="stabilization">
+            <option value="auto">Automatique selon l’objectif</option>
+            <option value="0">Aucun gain / désactivé</option>
+            <option value="1">1 IL</option>
+            <option value="2">2 IL</option>
+            <option value="3">3 IL</option>
+            <option value="4">4 IL</option>
+            <option value="5">5 IL</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="motion">Mouvement du sujet</label>
+          <select id="motion">
+            <option value="30">Immobile</option>
+            <option value="125">Mouvement lent</option>
+            <option value="500">Mouvement normal</option>
+            <option value="1000">Mouvement rapide</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel page" id="page-af" hidden>
+        <h2>AF et mesure</h2>
+
+        <div class="field">
+          <label for="metering">Mesure</label>
+          <select id="metering">
+            <option value="matrix">Matricielle</option>
+            <option value="center">Pondérée centrale</option>
+            <option value="spot">Spot</option>
+            <option value="highlight" id="highlightOption">Pondérée hautes lumières</option>
+          </select>
+        </div>
+
+        <div class="field" id="centralField" hidden>
+          <label for="centerWeight">Pondération centrale</label>
+          <select id="centerWeight">
+            <option value="8">8 mm</option>
+            <option value="12">12 mm</option>
+            <option value="15">15 mm</option>
+            <option value="average">Moyenne</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="afMode">Mode zone AF</label>
+          <select id="afMode"></select>
+        </div>
+
+        <div class="field">
+          <label for="afPoints">Suivi / nombre de points</label>
+          <select id="afPoints"></select>
+        </div>
+
+        <p class="small">
+          La mesure spot du D850 utilise environ 4 mm au centre.
+          La pondération centrale par défaut du D850 est 8 mm.
+          Les modes exacts peuvent varier légèrement selon la configuration du boîtier.
+        </p>
+      </section>
+
+      <section class="panel page" id="page-flash" hidden>
+        <h2>Flash</h2>
+
+        <div class="field">
+          <label for="flashSource">Source du flash</label>
+          <select id="flashSource">
+            <option value="none">Sans flash</option>
+            <option value="internal">Flash intégré D300</option>
+            <option value="sb900">Nikon SB‑900</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="flashMode">Mode</label>
+          <select id="flashMode">
+            <option value="ttl">i‑TTL</option>
+            <option value="auto">Ouverture automatique</option>
+            <option value="manual">Manuel</option>
+            <option value="distance">Manuel à priorité distance</option>
+            <option value="repeating">Stroboscopique</option>
+            <option value="off">Désactivé</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="flashComp">Correction du flash</label>
+          <select id="flashComp">
+            <option value="-3">-3 IL</option>
+            <option value="-2">-2 IL</option>
+            <option value="-1">-1 IL</option>
+            <option value="-0.7">-2/3 IL</option>
+            <option value="-0.3">-1/3 IL</option>
+            <option value="0" selected>0 IL</option>
+            <option value="0.3">+1/3 IL</option>
+            <option value="0.7">+2/3 IL</option>
+            <option value="1">+1 IL</option>
+            <option value="2">+2 IL</option>
+            <option value="3">+3 IL</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="flashZoom">Angle / zoom du SB‑900</label>
+          <select id="flashZoom">
+            <option value="14">14 mm</option>
+            <option value="17">17 mm</option>
+            <option value="20">20 mm</option>
+            <option value="24">24 mm</option>
+            <option value="28">28 mm</option>
+            <option value="35">35 mm</option>
+            <option value="50">50 mm</option>
+            <option value="70">70 mm</option>
+            <option value="105">105 mm</option>
+            <option value="200">200 mm</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="flashZone">Zone d’illumination</label>
+          <select id="flashZone">
+            <option value="standard">Standard</option>
+            <option value="center">Pondérée centrale</option>
+            <option value="uniform">Uniforme</option>
+          </select>
+        </div>
+
+        <p class="box"><strong>Flash :</strong> <span id="flashAdvice"></span></p>
+      </section>
+
+      <section class="panel page" id="page-result" hidden>
+        <h2>Reglages principaux</h2>
+        <div class="field">
+          <label for="aperture">Ouverture</label>
+          <select id="aperture"></select>
+        </div>
+        <div class="field">
+          <label for="shutter">Vitesse</label>
+          <select id="shutter"></select>
+        </div>
+        <div class="field">
+          <label for="iso">ISO</label>
+          <select id="iso"></select>
+          <p class="small" id="isoText"></p>
+        </div>
+      </section>
     </div>
 
-    <div class="field">
-      <label for="distance">Distance du sujet (m)</label>
-      <input id="distance" type="number" min="0.1" max="10000" step="0.1" value="3">
-    </div>
+    <aside class="panel result">
+      <h2>Résultat</h2>
+      <div class="reading" id="evText">0,0 IL</div>
+      <div class="status ok" id="status">Exposition correcte</div>
+      <div class="meter"><span class="marker" id="marker"></span></div>
+      <p class="small" id="details"></p>
 
-    <div class="field">
-      <label for="compensation">Correction d’exposition</label>
-      <input id="compensation" type="range" min="-18" max="18" step="1" value="0">
-      <div class="small" id="compensationText">0,0 IL</div>
-    </div>
-
-    <p class="box"><strong>Conseil :</strong> <span id="advice"></span></p>
-  </section>
-
-  <section class="panel page" id="page-gear" hidden>
-    <h2>Boîtier et objectif</h2>
-    <div class="field">
-      <label for="camera">Boîtier</label>
-      <select id="camera">
-        <option value="d300">Nikon D300 — DX</option>
-        <option value="d850">Nikon D850 — FX</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="lens">Objectif</label>
-      <select id="lens"></select>
-    </div>
-    <div class="field">
-      <label for="focal">Focale utilisée (mm)</label>
-      <input id="focal" type="number" min="18" max="500" value="35">
-      <p class="small" id="cropText"></p>
-    </div>
-    <div class="field">
-      <label for="teleconverter">Téléconvertisseur</label>
-      <select id="teleconverter">
-        <option value="1">Sans téléconvertisseur</option>
-        <option value="1.4">Téléconvertisseur ×1,4</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="stabilization">Stabilisation / VR</label>
-      <select id="stabilization">
-        <option value="auto">Automatique selon l’objectif</option>
-        <option value="0">Aucun gain / désactivé</option>
-        <option value="1">1 IL</option>
-        <option value="2">2 IL</option>
-        <option value="3">3 IL</option>
-        <option value="4">4 IL</option>
-        <option value="5">5 IL</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="motion">Mouvement du sujet</label>
-      <select id="motion">
-        <option value="30">Immobile</option>
-        <option value="125">Mouvement lent</option>
-        <option value="500">Mouvement normal</option>
-        <option value="1000">Mouvement rapide</option>
-      </select>
-    </div>
-  </section>
-
-  <section class="panel page" id="page-af" hidden>
-    <h2>AF et mesure</h2>
-    <div class="field">
-      <label for="metering">Mesure</label>
-      <select id="metering">
-        <option value="matrix">Matricielle</option>
-        <option value="center">Pondérée centrale</option>
-        <option value="spot">Spot</option>
-        <option value="highlight" id="highlightOption">Pondérée hautes lumières</option>
-      </select>
-    </div>
-    <div class="field" id="centralField" hidden>
-      <label for="centerWeight">Pondération centrale</label>
-      <select id="centerWeight">
-        <option value="8">8 mm</option>
-        <option value="12">12 mm</option>
-        <option value="15">15 mm</option>
-        <option value="average">Moyenne</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="afMode">Mode zone AF</label>
-      <select id="afMode"></select>
-    </div>
-    <div class="field">
-      <label for="afPoints">Suivi / nombre de points</label>
-      <select id="afPoints"></select>
-    </div>
-    <p class="small">
-      La mesure spot du D850 utilise environ 4 mm au centre.
-      La pondération centrale par défaut du D850 est 8 mm.
-    </p>
-  </section>
-
-  <section class="panel page" id="page-flash" hidden>
-    <h2>Flash</h2>
-    <div class="field">
-      <label for="flashSource">Source du flash</label>
-      <select id="flashSource">
-        <option value="none">Sans flash</option>
-        <option value="internal">Flash intégré D300</option>
-        <option value="sb900">Nikon SB‑900</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="flashMode">Mode</label>
-      <select id="flashMode">
-        <option value="ttl">i‑TTL</option>
-        <option value="auto">Ouverture automatique</option>
-        <option value="manual">Manuel</option>
-        <option value="distance">Manuel à priorité distance</option>
-        <option value="repeating">Stroboscopique</option>
-        <option value="off">Désactivé</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="flashComp">Correction du flash</label>
-      <select id="flashComp">
-        <option value="-3">-3 IL</option>
-        <option value="-2">-2 IL</option>
-        <option value="-1">-1 IL</option>
-        <option value="-0.7">-2/3 IL</option>
-        <option value="-0.3">-1/3 IL</option>
-        <option value="0" selected>0 IL</option>
-        <option value="0.3">+1/3 IL</option>
-        <option value="0.7">+2/3 IL</option>
-        <option value="1">+1 IL</option>
-        <option value="2">+2 IL</option>
-        <option value="3">+3 IL</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="flashZoom">Angle / zoom du SB‑900</label>
-      <select id="flashZoom">
-        <option value="14">14 mm</option><option value="17">17 mm</option>
-        <option value="20">20 mm</option><option value="24">24 mm</option>
-        <option value="28">28 mm</option><option value="35">35 mm</option>
-        <option value="50">50 mm</option><option value="70">70 mm</option>
-        <option value="105">105 mm</option><option value="200">200 mm</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="flashZone">Zone d’illumination</label>
-      <select id="flashZone">
-        <option value="standard">Standard</option>
-        <option value="center">Pondérée centrale</option>
-        <option value="uniform">Uniforme</option>
-      </select>
-    </div>
-    <p class="box"><strong>Flash :</strong> <span id="flashAdvice"></span></p>
-  </section>
-
-  <section class="panel page" id="page-result" hidden>
-    <h2>Réglages principaux</h2>
-    <div class="field">
-      <label for="aperture">Ouverture</label>
-      <select id="aperture"></select>
-    </div>
-    <div class="field">
-      <label for="shutter">Vitesse</label>
-      <select id="shutter"></select>
-    </div>
-    <div class="field">
-      <label for="iso">ISO</label>
-      <select id="iso"></select>
-      <p class="small" id="isoText"></p>
-    </div>
-  </section>
-</div>
-
-<aside class="panel result">
-  <h2>Résultat</h2>
-  <div class="reading" id="evText">0,0 IL</div>
-  <div class="status ok" id="status">Exposition correcte</div>
-  <div class="meter"><span class="marker" id="marker"></span></div>
-  <p class="small" id="details"></p>
-  <div class="box">
-    <strong>Vitesse conseillée</strong>
-    <p class="small" id="speedAdvice"></p>
+      <div class="box">
+        <strong>Vitesse conseillée</strong>
+        <p class="small" id="speedAdvice"></p>
+      </div>
+      <div class="box">
+        <strong>Profondeur de champ</strong>
+        <p class="small" id="depthAdvice"></p>
+      </div>
+      <div class="box">
+        <strong>Conseils du flash</strong>
+        <p class="small" id="flashSummary"></p>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button id="reset" type="button">Réinitialiser</button>
+        <button id="day" type="button">Jour</button>
+        <button id="portrait" type="button">Portrait</button>
+        <button id="night" type="button">Nuit</button>
+      </div>
+    </aside>
   </div>
-  <div class="box">
-    <strong>Profondeur de champ</strong>
-    <p class="small" id="depthAdvice"></p>
-  </div>
-  <div class="box">
-    <strong>Conseils du flash</strong>
-    <p class="small" id="flashSummary"></p>
-  </div>
-  <div class="actions" style="margin-top:10px">
-    <button id="reset" type="button">Réinitialiser</button>
-    <button id="day" type="button">Jour</button>
-    <button id="portrait" type="button">Portrait</button>
-    <button id="night" type="button">Nuit</button>
-  </div>
-</aside>
+</main>
+
+<script>
+const cameras={
+ d300:{name:"D300",factor:1.5,base:200,iso:[200,400,800,1600,3200,6400],matrix:true,integrated:true},
+ d850:{name:"D850",factor:1,base:64,iso:[64,100,200,400,800,1600,3200,6400,12800,25600],matrix:true,integrated:false}
+};
+const lenses={
+ d300:[
+  {id:"18-200",name:"AF‑S DX 18–200 mm f/3,5–5,6G ED VR",format:"DX",min:18,max:200,vr:3,f:focal=>focal<=24?3.5:focal<=70?4.5:5.6},
+  {id:"35",name:"AF‑S DX 35 mm f/1,8G",format:"DX",min:35,max:35,vr:0,f:()=>1.8},
+  {id:"105",name:"Sigma 105 mm f/2,8 DG Macro HSM",format:"FX",min:105,max:105,vr:0,f:()=>2.8}
+ ],
+ d850:[
+  {id:"18-200",name:"AF‑S DX 18–200 mm f/3,5–5,6G ED VR",format:"DX",min:18,max:200,vr:3,f:focal=>focal<=24?3.5:focal<=70?4.5:5.6},
+  {id:"35",name:"AF‑S DX 35 mm f/1,8G",format:"DX",min:35,max:35,vr:0,f:()=>1.8},
+  {id:"105",name:"Sigma 105 mm f/2,8 DG Macro HSM",format:"FX",min:105,max:105,vr:0,f:()=>2.8},
+  {id:"24-120",name:"AF‑S NIKKOR 24–120 mm f/4G ED VR",format:"FX",min:24,max:120,vr:4,f:()=>4},
+  {id:"200-500",name:"AF‑S NIKKOR 200–500 mm f/5,6E ED VR",format:"FX",min:200,max:500,vr:4,f:()=>5.6}
+ ]
+};
+const apertures=[1,1.4,2,2.8,4,5.6,8,11,16,22];
+const shutters=[30,15,8,4,2,1,.5,.25,.125,.0667,.0333,.0167,.008,.004,.0025,.0016,.001,.0005,.00025,.000125];
+const shutterLabels=["30 s","15 s","8 s","4 s","2 s","1 s","1/2 s","1/4 s","1/8 s","1/15 s","1/30 s","1/60 s","1/125 s","1/250 s","1/400 s","1/640 s","1/1000 s","1/2000 s","1/4000 s","1/8000 s"];
+const $=id=>document.getElementById(id);
+function currentLens(){
+ return lenses[$("camera").value].find(l=>l.id===$("lens").value)||lenses[$("camera").value][0];
+}
+function focal(){const l=currentLens();return Math.max(l.min,Math.min(l.max,Number($("focal").value)||l.min))}
+function crop(){const c=cameras[$("camera").value];const l=currentLens();return c.factor===1.5||l.format==="DX"?1.5:1}
+function effectiveFocal(){return focal()*Number($("teleconverter").value)}
+function vr(){
+ if($("stabilization").value!="auto")return Number($("stabilization").value);
+ return currentLens().vr;
+}
+function fillLenses(){
+ const cam=$("camera").value,old=$("lens").value;
+ $("lens").replaceChildren();
+ lenses[cam].forEach(l=>$("lens").add(new Option(l.name,l.id)));
+ if(lenses[cam].some(l=>l.id===old))$("lens").value=old;
+ else $("lens").value=lenses[cam][0].id;
+ const l=currentLens();
+ $("focal").min=l.min;$("focal").max=l.max;
+ $("focal").value=Math.max(l.min,Math.min(l.max,Number($("focal").value)||l.min));
+ fillISO();
+ fillAF();
+ updateLens();
+}
+function fillISO(){
+ const cam=cameras[$("camera").value];
+ $("iso").replaceChildren();
+ cam.iso.forEach(v=>$("iso").add(new Option("ISO "+v,v)));
+ $("iso").value=cam.base;
+ $("isoText").textContent=cam.name==="D300"?"ISO standard : 200–3200 ; 6400 est étendu.":"ISO standard : 64–25600 ; ISO étendus exclus.";
+}
+function availableApertures(){
+ const l=currentLens();
+ let max=l.f(effectiveFocal());
+ if($("teleconverter").value==="1.4")max*=1.4;
+ return apertures.filter(a=>a>=max);
+}
+function fillApertures(prefer){
+ $("aperture").replaceChildren();
+ availableApertures().forEach(a=>$("aperture").add(new Option("f/"+a,a)));
+ if([...$("aperture").options].some(o=>Number(o.value)==prefer))$("aperture").value=prefer;
+ else $("aperture").value=availableApertures()[0];
+}
+function fillShutter(prefer=125){
+ $("shutter").replaceChildren();
+ shutterLabels.forEach((l,i)=>$("shutter").add(new Option(l,i)));
+ let target=shutters.findIndex(s=>Math.abs(s-1/prefer)<.0005);
+ if(target<0)target=6;
+ $("shutter").value=target;
+}
+function fillAF(){
+ const d=$("camera").value==="d850";
+ const af=$("afMode"),points=$("afPoints");
+ af.replaceChildren();
+ ["AF point sélectif","AF zone dynamique","Suivi 3D","Zone AF groupée","Zone AF automatique"].forEach(v=>af.add(new Option(v,v)));
+ points.replaceChildren();
+ if(d){
+  ["9 points","25 points","72 points","153 points"].forEach(v=>points.add(new Option(v,v)));
+  $("highlightOption").hidden=false;
+ }else{
+  ["9 points","21 points","51 points","3D sur 51 points"].forEach(v=>points.add(new Option(v,v)));
+  $("highlightOption").hidden=true;
+  if($("metering").value==="highlight")$("metering").value="matrix";
+ }
+}
+function updateLens(){
+ const l=currentLens();
+ const tc=Number($("teleconverter").value);
+ $("cropText").textContent=`Focale réelle ${focal()} mm · focale effective ${effectiveFocal()} mm · facteur estimé ×${crop()} · perte TC ×1,4 : +1 IL.`;
+ if(tc>1)fillApertures(Number($("aperture").value)||l.f(focal()));
+}
+function calcEV(a,t,indexIso){
+ const iso=Number(indexIso);
+ return 2*Math.log2(a)-Math.log2(t)-Math.log2(iso/100);
+}
+function nearestIndex(index){
+ return Math.max(0,Math.min(shutters.length-1,index));
+}
+function applyAutomatic(changed){
+ const scene=Number($("scene").value);
+ const comp=Number($("compensation").value)/3;
+ const light=Number($("light").value)/3;
+ const target=scene-comp-light;
+ const isoList=cameras[$("camera").value].iso;
+ let best=null;
+ for(const a of availableApertures()){
+  for(let ti=0;ti<shutters.length;ti++){
+   for(const iso of isoList){
+    const ev=calcEV(a,shutters[ti],iso);
+    const err=Math.abs(ev-target);
+    let score=err*20;
+    score+=Math.max(0,iso/cameras[$("camera").value].base-1)*.03;
+    if(!best||score<best.score)best={a,t:ti,iso,score};
+   }
+  }
+ }
+ if(best){
+  $("aperture").value=best.a;
+  $("shutter").value=best.t;
+  $("iso").value=best.iso;
+ }
+}
+function getSceneAdvice(){
+ const el=$("scene").selectedOptions[0],kind=el.dataset.kind;
+ if(kind==="aquarium")return "Éteins le flash pour éviter les reflets sur la vitre. Monte les ISO et ouvre au maximum.";
+ if(kind==="macro")return "Préfère un trépied et une mise au point précise. Une ouverture fermée augmente la zone nette.";
+ if(kind==="stars")return "Utilise un trépied. Une focale longue peut créer des traînées d’étoiles.";
+ if(kind==="moon")return "La Lune est lumineuse : commence vers f/8, ISO 100–200.";
+ if(kind==="fireworks")return "Utilise un trépied, f/8 à f/11 et une pose de 1 à 4 secondes.";
+ return "Utilise l’histogramme pour vérifier les hautes lumières.";
+}
+function update(){
+ const a=Number($("aperture").value),ti=Number($("shutter").value),iso=Number($("iso").value);
+ const target=Number($("scene").value)-Number($("compensation").value)/3-Number($("light").value)/3;
+ const actual=calcEV(a,shutters[ti],iso);
+ const d=actual-target;
+ const sign=d>=0?"+":"";
+ $("evText").textContent=sign+d.toFixed(1).replace(".",",")+" IL";
+ $("status").textContent=Math.abs(d)<=.35?"Exposition correcte":d>0?"Surexposition probable":"Sous-exposition probable";
+ $("status").className="status "+(Math.abs(d)<=.35?"ok":"warning");
+ $("marker").style.left=(50+Math.max(-3,Math.min(3,d))/3*47)+"%";
+ $("compensationText").textContent=(Number($("compensation").value)/3).toFixed(1).replace(".",",")+" IL";
+ $("details").textContent=`${cameras[$("camera").value].name} · ${currentLens().name} · ${effectiveFocal()} mm · f/${a} · ${shutterLabels[ti]} · ISO ${iso}`;
+ const eqFocal=effectiveFocal()*crop();
+ const vrGain=vr();
+ const motion=Number($("motion").value);
+ const shake=1/(eqFocal*Math.pow(2,vrGain));
+ const motionLimit=1/motion;
+ const rec=Math.min(shake,motionLimit);
+ $("speedAdvice").textContent=`${shutterLabels[ti]} conseillé≈${rec>=1?rec.toFixed(1)+" s":"1/"+Math.round(1/rec)+" s"} : limite estimée bougé/mouvement.`;
+ let depth="";
+ if(a<=2.8)depth=`f/${a} : profondeur de champ réduite.`;
+ else if(a<=5.6)depth=`f/${a} : profondeur de champ moyenne.`;
+ else depth=`f/${a} : profondeur de champ plus grande, avec moins de lumière.`;
+ const coc=crop()===1.5?.020:.030;
+ const dist=Math.max(.2,Number($("distance").value)||3)*1000;
+ const hyper=(effectiveFocal()*effectiveFocal())/(a*coc)+effectiveFocal();
+ let near=hyper*dist/(hyper+dist-effectiveFocal());
+ let far=(hyper-(dist-effectiveFocal()))<=0?Infinity:hyper*dist/(hyper-(dist-effectiveFocal()));
+ function fd(v){if(v===Infinity)return "infini";const m=v/1000;return m<1?Math.round(m*100)+" cm":m.toFixed(m<10?1:0)+" m"}
+ depth+=` À ${dist/1000} m : zone nette approximative de ${fd(near)} à ${fd(far)}.`;
+ $("depthAdvice").textContent=depth;
+ $("advice").textContent=getSceneAdvice();
+ updateFlash();
+}
+function updateFlash(){
+ const source=$("flashSource").value,mode=$("flashMode").value;
+ if(source==="none"||mode==="off"){ $("flashAdvice").textContent="Flash désactivé.";$("flashSummary").textContent="Pas de flash : exposition générale uniquement.";return;}
+ if($("camera").value==="d850"&&source==="internal"){
+  $("flashSource").value="none";updateFlash();return;
+ }
+ let text=`${source==="sb900"?"SB‑900":"Flash intégré D300"} · ${mode==="ttl"?"i‑TTL":mode==="auto"?"Ouverture automatique":mode==="distance"?"Manuel priorité distance":mode==="repeating"?"Stroboscopique":"Manuel"} · zone ${$("flashZone").selectedOptions[0].text}.`;
+ if(source==="sb900")text+=` Zoom ${$("flashZoom").value} mm.`;
+ $("flashAdvice").textContent=text;
+ const iso=Number($("iso").value),a=Number($("aperture").value);
+ let guide=source==="sb900"?["14","17","20","24","28","35","50","70","105","200"].indexOf($("flashZoom").value)*2+12:12;
+ const distance=guide*Math.sqrt(iso/100)/a;
+ $("flashSummary").textContent=`Portée indicative en mode manuel : environ ${distance.toFixed(1)} m au sol pour ISO ${iso}, f/${a}. La valeur varie avec zoom, zoom diffusé, réduction de puissance et réflecteurs.`;
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!== "page-"+b.dataset.page);
+});
+["scene","light","compensation","distance","metering","centerWeight","afMode","afPoints","motion","flashSource","flashMode","flashComp","flashZoom","flashZone","aperture","shutter","iso","stabilization","teleconverter"].forEach(id=>{
+ $(id).addEventListener("change",()=>{
+  if(["scene","light","compensation","metering","camera","lens","focal","teleconverter","stabilization","flashSource","flashMode","flashZoom","flashZone","motion"].includes(id)){
+   if(["scene","light","compensation","camera","lens","focal","teleconverter","stabilization","motion"].includes(id))applyAutomatic(id);
+  }
+  $("centralField").hidden=$("metering").value!="center";
+  update();
+ });
+});
+$("camera").onchange=()=>{fillLenses();applyAutomatic("camera");update()};
+$("lens").onchange=()=>{const l=currentLens();$("focal").min=l.min;$("focal").max=l.max;$("focal").value=l.min;fillApertures(l.f(l.min));updateLens();applyAutomatic("lens");update()};
+$("focal").onchange=()=>{const l=currentLens();$("focal").value=Math.max(l.min,Math.min(l.max,focal()));fillApertures(Number($("aperture").value));updateLens();applyAutomatic("focal");update()};
+$("reset").onclick=()=>{
+ $("scene").value="15";$("light").value="0";$("compensation").value=0;
+ $("camera").value="d300";fillLenses();fillApertures(8);fillShutter(125);update();
+};
+$("day").onclick=()=>{
+  $("scene").value="15";
+  $("light").value="0";
+  applyAutomatic("scene");
+  update();
+};
+
+$("portrait").onclick=()=>{
+  $("scene").value="14";
+  $("light").value="-2";
+  $("motion").value="125";
+  applyAutomatic("scene");
+  update();
+};
+
+$("night").onclick=()=>{
+  $("scene").value="5";
+  $("light").value="-12";
+  applyAutomatic("scene");
+  update();
+};
+
+fillShutter(125);
+fillLenses();
+fillApertures(8);
+fillAF();
+$("centralField").hidden=true;
+update();
+</script>
+</body>
+</html>
