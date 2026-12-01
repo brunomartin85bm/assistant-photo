@@ -1,0 +1,210 @@
+    <div class="field">
+      <label for="light">Condition lumineuse</label>
+      <select id="light">
+        <option value="0">Plein soleil</option>
+        <option value="-2">Très lumineux</option>
+        <option value="-4">Nuageux</option>
+        <option value="-6">Ombragé</option>
+        <option value="-9">Intérieur</option>
+        <option value="-12">Nuit éclairée</option>
+        <option value="-14">Très faible lumière</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="distance">Distance du sujet (m)</label>
+      <input id="distance" type="number" min="0.1" max="10000" step="0.1" value="3">
+    </div>
+
+    <div class="field">
+      <label for="compensation">Correction d’exposition</label>
+      <input id="compensation" type="range" min="-18" max="18" step="1" value="0">
+      <div class="small" id="compensationText">0,0 IL</div>
+    </div>
+
+    <p class="box"><strong>Conseil :</strong> <span id="advice"></span></p>
+  </section>
+
+  <section class="panel page" id="page-gear" hidden>
+    <h2>Boîtier et objectif</h2>
+    <div class="field">
+      <label for="camera">Boîtier</label>
+      <select id="camera">
+        <option value="d300">Nikon D300 — DX</option>
+        <option value="d850">Nikon D850 — FX</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="lens">Objectif</label>
+      <select id="lens"></select>
+    </div>
+    <div class="field">
+      <label for="focal">Focale utilisée (mm)</label>
+      <input id="focal" type="number" min="18" max="500" value="35">
+      <p class="small" id="cropText"></p>
+    </div>
+    <div class="field">
+      <label for="teleconverter">Téléconvertisseur</label>
+      <select id="teleconverter">
+        <option value="1">Sans téléconvertisseur</option>
+        <option value="1.4">Téléconvertisseur ×1,4</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="stabilization">Stabilisation / VR</label>
+      <select id="stabilization">
+        <option value="auto">Automatique selon l’objectif</option>
+        <option value="0">Aucun gain / désactivé</option>
+        <option value="1">1 IL</option>
+        <option value="2">2 IL</option>
+        <option value="3">3 IL</option>
+        <option value="4">4 IL</option>
+        <option value="5">5 IL</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="motion">Mouvement du sujet</label>
+      <select id="motion">
+        <option value="30">Immobile</option>
+        <option value="125">Mouvement lent</option>
+        <option value="500">Mouvement normal</option>
+        <option value="1000">Mouvement rapide</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="panel page" id="page-af" hidden>
+    <h2>AF et mesure</h2>
+    <div class="field">
+      <label for="metering">Mesure</label>
+      <select id="metering">
+        <option value="matrix">Matricielle</option>
+        <option value="center">Pondérée centrale</option>
+        <option value="spot">Spot</option>
+        <option value="highlight" id="highlightOption">Pondérée hautes lumières</option>
+      </select>
+    </div>
+    <div class="field" id="centralField" hidden>
+      <label for="centerWeight">Pondération centrale</label>
+      <select id="centerWeight">
+        <option value="8">8 mm</option>
+        <option value="12">12 mm</option>
+        <option value="15">15 mm</option>
+        <option value="average">Moyenne</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="afMode">Mode zone AF</label>
+      <select id="afMode"></select>
+    </div>
+    <div class="field">
+      <label for="afPoints">Suivi / nombre de points</label>
+      <select id="afPoints"></select>
+    </div>
+    <p class="small">
+      La mesure spot du D850 utilise environ 4 mm au centre.
+      La pondération centrale par défaut du D850 est 8 mm.
+    </p>
+  </section>
+
+  <section class="panel page" id="page-flash" hidden>
+    <h2>Flash</h2>
+    <div class="field">
+      <label for="flashSource">Source du flash</label>
+      <select id="flashSource">
+        <option value="none">Sans flash</option>
+        <option value="internal">Flash intégré D300</option>
+        <option value="sb900">Nikon SB‑900</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="flashMode">Mode</label>
+      <select id="flashMode">
+        <option value="ttl">i‑TTL</option>
+        <option value="auto">Ouverture automatique</option>
+        <option value="manual">Manuel</option>
+        <option value="distance">Manuel à priorité distance</option>
+        <option value="repeating">Stroboscopique</option>
+        <option value="off">Désactivé</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="flashComp">Correction du flash</label>
+      <select id="flashComp">
+        <option value="-3">-3 IL</option>
+        <option value="-2">-2 IL</option>
+        <option value="-1">-1 IL</option>
+        <option value="-0.7">-2/3 IL</option>
+        <option value="-0.3">-1/3 IL</option>
+        <option value="0" selected>0 IL</option>
+        <option value="0.3">+1/3 IL</option>
+        <option value="0.7">+2/3 IL</option>
+        <option value="1">+1 IL</option>
+        <option value="2">+2 IL</option>
+        <option value="3">+3 IL</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="flashZoom">Angle / zoom du SB‑900</label>
+      <select id="flashZoom">
+        <option value="14">14 mm</option><option value="17">17 mm</option>
+        <option value="20">20 mm</option><option value="24">24 mm</option>
+        <option value="28">28 mm</option><option value="35">35 mm</option>
+        <option value="50">50 mm</option><option value="70">70 mm</option>
+        <option value="105">105 mm</option><option value="200">200 mm</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="flashZone">Zone d’illumination</label>
+      <select id="flashZone">
+        <option value="standard">Standard</option>
+        <option value="center">Pondérée centrale</option>
+        <option value="uniform">Uniforme</option>
+      </select>
+    </div>
+    <p class="box"><strong>Flash :</strong> <span id="flashAdvice"></span></p>
+  </section>
+
+  <section class="panel page" id="page-result" hidden>
+    <h2>Réglages principaux</h2>
+    <div class="field">
+      <label for="aperture">Ouverture</label>
+      <select id="aperture"></select>
+    </div>
+    <div class="field">
+      <label for="shutter">Vitesse</label>
+      <select id="shutter"></select>
+    </div>
+    <div class="field">
+      <label for="iso">ISO</label>
+      <select id="iso"></select>
+      <p class="small" id="isoText"></p>
+    </div>
+  </section>
+</div>
+
+<aside class="panel result">
+  <h2>Résultat</h2>
+  <div class="reading" id="evText">0,0 IL</div>
+  <div class="status ok" id="status">Exposition correcte</div>
+  <div class="meter"><span class="marker" id="marker"></span></div>
+  <p class="small" id="details"></p>
+  <div class="box">
+    <strong>Vitesse conseillée</strong>
+    <p class="small" id="speedAdvice"></p>
+  </div>
+  <div class="box">
+    <strong>Profondeur de champ</strong>
+    <p class="small" id="depthAdvice"></p>
+  </div>
+  <div class="box">
+    <strong>Conseils du flash</strong>
+    <p class="small" id="flashSummary"></p>
+  </div>
+  <div class="actions" style="margin-top:10px">
+    <button id="reset" type="button">Réinitialiser</button>
+    <button id="day" type="button">Jour</button>
+    <button id="portrait" type="button">Portrait</button>
+    <button id="night" type="button">Nuit</button>
+  </div>
+</aside>
